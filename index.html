@@ -1,0 +1,1045 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Aleem Teach Academy | Student</title>
+
+<style>
+:root{
+  --bg:#0b1220;--panel:#121e30;--panel2:#18283e;
+  --blue:#3185ff;--green:#22c58b;--text:#f4f7fb;
+  --muted:#a9b8ca;--border:#293b52;--danger:#ff6262;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,sans-serif;min-height:100vh;
+}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+header{
+  position:sticky;top:0;z-index:5;background:#101a2a;
+  border-bottom:1px solid var(--border);
+  padding:14px 18px;display:flex;align-items:center;
+  justify-content:space-between;gap:12px;
+}
+.brand{font-size:18px;font-weight:800}
+.brand span{color:#65a5ff}
+.small{font-size:12px;color:var(--muted)}
+main{max-width:1100px;margin:auto;padding:18px}
+.card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:15px;padding:17px;margin-bottom:15px;
+}
+h2,h3{margin-top:0}
+h2{font-size:22px}
+h3{font-size:17px}
+p{color:var(--muted);line-height:1.5}
+input,textarea{
+  width:100%;padding:13px;margin:7px 0 13px;
+  border-radius:9px;border:1px solid var(--border);
+  background:#0b1626;color:white;outline:none;
+}
+textarea{min-height:95px;resize:vertical}
+.btn{
+  background:var(--blue);border:0;color:white;
+  border-radius:9px;padding:12px 16px;font-weight:700;
+}
+.btn.secondary{background:var(--panel2);border:1px solid var(--border)}
+.btn.green{background:#16885f}
+.btn.red{background:#a93c48}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+nav{
+  display:flex;gap:8px;overflow-x:auto;padding:12px 0;
+  margin-bottom:14px;
+}
+nav button{
+  white-space:nowrap;background:var(--panel);
+  border:1px solid var(--border);color:white;
+  padding:10px 14px;border-radius:9px;
+}
+nav button.active{background:var(--blue);border-color:var(--blue)}
+.grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:13px;
+}
+.batch{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:13px;overflow:hidden;
+}
+.batch img{width:100%;height:145px;object-fit:cover;background:#18283e}
+.batch-content{padding:14px}
+.tag{
+  display:inline-block;background:#173c35;color:#71e3b9;
+  border-radius:20px;padding:5px 9px;font-size:11px;
+}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.error{color:#ff8585}
+.success{color:#65e5b5}
+#message{margin:10px 0;line-height:1.5}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.item{
+  padding:13px;border:1px solid var(--border);
+  border-radius:10px;margin:10px 0;background:#101b2b;
+}
+.item h3{margin-bottom:7px}
+video{width:100%;max-height:420px;background:black;border-radius:10px}
+a{color:#81b8ff}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+@media(max-width:600px){
+  main{padding:12px}
+  header{padding:12px}
+  .brand{font-size:15px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <div class="brand">ALEEM <span>TEACH ACADEMY</span></div>
+    <div class="small">Powered by Aleem Teach Foundation (ATF)</div>
+  </div>
+  <button class="btn secondary hidden" id="logoutBtn" onclick="logout()">Logout</button>
+</header>
+
+<main>
+  <div id="message"></div>
+
+  <!-- AUTH -->
+  <section id="authSection">
+    <div class="card">
+      <h2>Welcome to ATF Academy</h2>
+      <p>Login or create your student account to access published courses.</p>
+
+      <div class="actions">
+        <button class="btn" id="loginModeBtn" onclick="showAuthMode('login')">Login</button>
+        <button class="btn secondary" id="signupModeBtn" onclick="showAuthMode('signup')">Create Account</button>
+      </div>
+
+      <form id="authForm">
+        <div id="nameField" class="hidden">
+          <label>Full Name</label>
+          <input id="fullName" autocomplete="name" placeholder="Your full name">
+        </div>
+
+        <label>Email Address</label>
+        <input id="email" type="email" autocomplete="email" required placeholder="Enter email">
+
+        <label>Password</label>
+        <input id="password" type="password" minlength="6"
+          autocomplete="current-password" required placeholder="Minimum 6 characters">
+
+        <div id="authSubmitArea">
+          <button class="btn" type="submit" id="authSubmit">Login</button>
+        </div>
+      </form>
+
+      <div style="text-align:center;margin:16px 0">OR</div>
+      <button class="btn secondary" style="width:100%" onclick="googleLogin()">
+        Continue with Google
+      </button>
+      <p class="small">Google and email login are provided through Firebase Authentication.</p>
+    </div>
+  </section>
+
+  <!-- PROFILE SETUP -->
+  <section id="profileSection" class="hidden">
+    <div class="card">
+      <h2>Complete your student profile</h2>
+      <p>Enter your details to continue.</p>
+      <form id="profileForm">
+        <label>Full Name</label>
+        <input id="profileName" required placeholder="Full name">
+
+        <label>Mobile Number</label>
+        <input id="profilePhone" type="tel" required
+          pattern="[0-9+() -]{8,18}" placeholder="Mobile number">
+
+        <label>City</label>
+        <input id="profileCity" required placeholder="City">
+
+        <label>Country</label>
+        <input id="profileCountry" required value="India">
+
+        <button class="btn" type="submit">Save Profile</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- APP -->
+  <section id="appSection" class="hidden">
+    <div class="card">
+      <div class="row">
+        <div>
+          <h2 id="welcomeName">Welcome Student</h2>
+          <p id="welcomeEmail"></p>
+        </div>
+        <span class="tag">STUDENT</span>
+      </div>
+    </div>
+
+    <nav>
+      <button class="active" data-page="home" onclick="openPage('home',this)">Home</button>
+      <button data-page="courses" onclick="openPage('courses',this)">My Courses</button>
+      <button data-page="questions" onclick="openPage('questions',this)">Ask Teacher</button>
+      <button data-page="teams" onclick="openPage('teams',this)">My Teams</button>
+      <button data-page="certificates" onclick="openPage('certificates',this)">Certificates</button>
+      <button data-page="profile" onclick="openPage('profile',this)">Profile</button>
+    </nav>
+
+    <!-- HOME -->
+    <div id="page-home" class="page">
+      <div class="card">
+        <h2>Available Batches</h2>
+        <p>Explore batches officially published by ATF Admin.</p>
+        <div id="batchesList" class="grid">
+          <p class="muted">Loading published batches...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- COURSES -->
+    <div id="page-courses" class="page hidden">
+      <div class="card">
+        <h2>My Courses</h2>
+        <p>Your enrolled courses will appear here.</p>
+        <div id="myCoursesList"></div>
+      </div>
+      <div class="card hidden" id="lecturePanel">
+        <div class="row">
+          <h2 id="lectureBatchTitle">Course Lectures</h2>
+          <button class="btn secondary" onclick="closeLectures()">Close</button>
+        </div>
+        <div id="lecturesList"></div>
+        <div id="lectureViewer" class="hidden"></div>
+      </div>
+    </div>
+
+    <!-- QUESTIONS -->
+    <div id="page-questions" class="page hidden">
+      <div class="card">
+        <h2>Ask Your Teacher</h2>
+        <p>Submit a question about an enrolled course. A teacher can respond through the academy.</p>
+        <form id="questionForm">
+          <label>Select Course</label>
+          <select id="questionCourse" required>
+            <option value="">Select an enrolled course</option>
+          </select>
+          <label>Your Question</label>
+          <textarea id="questionText" required maxlength="4000"
+            placeholder="Write your question here..."></textarea>
+          <button class="btn" type="submit">Submit Question</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>My Questions</h3>
+        <div id="myQuestions"></div>
+      </div>
+    </div>
+
+    <!-- TEAMS -->
+    <div id="page-teams" class="page hidden">
+      <div class="card">
+        <h2>My Teams</h2>
+        <p>Official ATF team members and social links.</p>
+        <div id="teamList"></div>
+      </div>
+    </div>
+
+    <!-- CERTIFICATES -->
+    <div id="page-certificates" class="page hidden">
+      <div class="card">
+        <h2>Find Your Certificate</h2>
+        <p>Official certificate resources published by ATF Admin.</p>
+        <div id="certificateList"></div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="page-profile" class="page hidden">
+      <div class="card">
+        <h2>My Profile</h2>
+        <form id="editProfileForm">
+          <label>Full Name</label>
+          <input id="editName" required>
+          <label>Mobile Number</label>
+          <input id="editPhone" type="tel" required>
+          <label>Email</label>
+          <input id="editEmail" disabled>
+          <label>City</label>
+          <input id="editCity" required>
+          <label>Country</label>
+          <input id="editCountry" required>
+          <button class="btn" type="submit">Update Profile</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Aleem Teach Academy<br>
+  Powered by Aleem Teach Foundation (ATF)
+</footer>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+<script>
+/* ==========================================
+   1. FIREBASE CONFIGURATION
+   Replace these values with your Firebase
+   Web App configuration.
+========================================== */
+
+const firebaseConfig ={
+  apiKey: "AIzaSyCz7Z1D6D3HEtDL2af_02VDuFc8cIDv1TU",
+  authDomain: "aleem-teach-academy.firebaseapp.com",
+  projectId: "aleem-teach-academy",
+  storageBucket: "aleem-teach-academy.firebasestorage.app",
+  messagingSenderId: "830332643103",
+  appId: "1:830332643103:web:ba30bbbb0fe4f547b8322a"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+let currentUser = null;
+let studentProfile = null;
+let enrolledCourses = [];
+let authMode = "login";
+let activeBatchId = null;
+
+/* ==========================================
+   2. COMMON HELPERS
+========================================== */
+
+const $ = id => document.getElementById(id);
+
+function showMessage(message, type="info"){
+  const box = $("message");
+  box.textContent = message;
+  box.className = type === "error" ? "error" :
+                  type === "success" ? "success" : "muted";
+}
+
+function clearMessage(){
+  $("message").textContent = "";
+}
+
+function safeText(value){
+  return value == null ? "" : String(value);
+}
+
+function safeUrl(value){
+  try{
+    const url = new URL(value);
+    if(url.protocol === "https:" || url.protocol === "http:"){
+      return url.href;
+    }
+  }catch(e){}
+  return "";
+}
+
+function showSection(section){
+  ["authSection","profileSection","appSection"].forEach(id=>{
+    $(id).classList.add("hidden");
+  });
+  $(section).classList.remove("hidden");
+}
+
+function formatDate(value){
+  if(!value) return "Not specified";
+  try{
+    if(value.toDate) return value.toDate().toLocaleDateString();
+    return new Date(value).toLocaleDateString();
+  }catch(e){ return "Not specified"; }
+}
+
+/* ==========================================
+   3. AUTHENTICATION
+========================================== */
+
+function showAuthMode(mode){
+  authMode = mode;
+  $("nameField").classList.toggle("hidden", mode !== "signup");
+  $("authSubmit").textContent = mode === "signup" ? "Create Account" : "Login";
+  $("password").autocomplete = mode === "signup" ? "new-password" : "current-password";
+  $("loginModeBtn").className = mode === "login" ? "btn" : "btn secondary";
+  $("signupModeBtn").className = mode === "signup" ? "btn" : "btn secondary";
+}
+
+$("authForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  clearMessage();
+
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  const name = $("fullName").value.trim();
+
+  try{
+    $("authSubmit").disabled = true;
+
+    if(authMode === "signup"){
+      if(!name) throw new Error("Please enter your full name.");
+
+      const result = await auth.createUserWithEmailAndPassword(email,password);
+
+      await db.collection("users").doc(result.user.uid).set({
+        uid: result.user.uid,
+        name: name,
+        email: result.user.email,
+        accountType: "student",
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      showMessage("Account created. Please complete your profile.","success");
+    }else{
+      await auth.signInWithEmailAndPassword(email,password);
+    }
+  }catch(error){
+    showMessage(error.message,"error");
+  }finally{
+    $("authSubmit").disabled = false;
+  }
+});
+
+async function googleLogin(){
+  clearMessage();
+
+  try{
+    const provider = new firebase.auth.GoogleAuthProvider();
+    await auth.signInWithPopup(provider);
+  }catch(error){
+    showMessage(error.message,"error");
+  }
+}
+
+async function logout(){
+  await auth.signOut();
+}
+
+/* ==========================================
+   4. AUTH STATE + PROFILE
+========================================== */
+
+auth.onAuthStateChanged(async user=>{
+  currentUser = user;
+  clearMessage();
+
+  if(!user){
+    studentProfile = null;
+    showSection("authSection");
+    $("logoutBtn").classList.add("hidden");
+    return;
+  }
+
+  $("logoutBtn").classList.remove("hidden");
+
+  try{
+    const ref = db.collection("users").doc(user.uid);
+    const snap = await ref.get();
+
+    if(!snap.exists){
+      showSection("profileSection");
+      $("profileName").value = user.displayName || "";
+      return;
+    }
+
+    studentProfile = snap.data();
+
+    if(!studentProfile.name || !studentProfile.city ||
+       !studentProfile.country || !studentProfile.phone){
+      showSection("profileSection");
+      $("profileName").value = studentProfile.name || user.displayName || "";
+      $("profilePhone").value = studentProfile.phone || "";
+      $("profileCity").value = studentProfile.city || "";
+      $("profileCountry").value = studentProfile.country || "India";
+      return;
+    }
+
+    showStudentApp();
+  }catch(error){
+    showSection("profileSection");
+    showMessage(
+      "Your account is signed in, but the profile could not be loaded. Check Firestore security rules. " + error.message,
+      "error"
+    );
+  }
+});
+
+$("profileForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!currentUser) return;
+
+  const profile = {
+    uid: currentUser.uid,
+    name: $("profileName").value.trim(),
+    phone: $("profilePhone").value.trim(),
+    city: $("profileCity").value.trim(),
+    country: $("profileCountry").value.trim(),
+    email: currentUser.email || "",
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  };
+
+  if(!profile.name || !profile.phone || !profile.city || !profile.country){
+    return showMessage("Please complete all profile fields.","error");
+  }
+
+  try{
+    await db.collection("users").doc(currentUser.uid).set(profile,{merge:true});
+    studentProfile = profile;
+    showStudentApp();
+    showMessage("Profile saved successfully.","success");
+  }catch(error){
+    showMessage("Profile could not be saved: " + error.message,"error");
+  }
+});
+
+function showStudentApp(){
+  showSection("appSection");
+  $("welcomeName").textContent = "Welcome, " + (studentProfile.name || "Student");
+  $("welcomeEmail").textContent = currentUser.email || "";
+  $("editName").value = studentProfile.name || "";
+  $("editPhone").value = studentProfile.phone || "";
+  $("editEmail").value = currentUser.email || "";
+  $("editCity").value = studentProfile.city || "";
+  $("editCountry").value = studentProfile.country || "";
+
+  loadBatches();
+  loadMyCourses();
+  loadQuestions();
+  loadTeams();
+  loadCertificates();
+}
+
+/* ==========================================
+   5. PAGE NAVIGATION
+========================================== */
+
+function openPage(page,button){
+  document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+  $("page-"+page).classList.remove("hidden");
+
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  if(button) button.classList.add("active");
+
+  if(page === "courses") loadMyCourses();
+  if(page === "questions") loadQuestions();
+  if(page === "teams") loadTeams();
+  if(page === "certificates") loadCertificates();
+}
+
+/* ==========================================
+   6. PUBLISHED BATCHES
+   Firestore collection: batches
+   Required fields:
+   title, description, coverUrl, published,
+   startDate, endDate
+========================================== */
+
+async function loadBatches(){
+  const container = $("batchesList");
+  container.textContent = "Loading batches...";
+
+  try{
+    const snap = await db.collection("batches")
+      .where("published","==",true).get();
+
+    container.innerHTML = "";
+
+    if(snap.empty){
+      container.textContent = "No published batches are available right now.";
+      return;
+    }
+
+    snap.forEach(doc=>{
+      const batch = doc.data();
+      const card = document.createElement("div");
+      card.className = "batch";
+
+      const img = document.createElement("img");
+      img.src = safeUrl(batch.coverUrl) || "";
+      img.alt = "Batch cover";
+      img.onerror = ()=>{img.style.display="none"};
+
+      const content = document.createElement("div");
+      content.className = "batch-content";
+
+      const title = document.createElement("h3");
+      title.textContent = safeText(batch.title || "Untitled Batch");
+
+      const description = document.createElement("p");
+      description.textContent = safeText(batch.description || "No description available.");
+
+      const dates = document.createElement("p");
+      dates.className = "small";
+      dates.textContent = "Starts: " + formatDate(batch.startDate) +
+        " | Ends: " + formatDate(batch.endDate);
+
+      const button = document.createElement("button");
+      button.className = "btn";
+      button.textContent = "View Details";
+      button.onclick = ()=>showBatchDetails(doc.id,batch);
+
+      content.append(title,description,dates,button);
+      card.append(img,content);
+      container.appendChild(card);
+    });
+  }catch(error){
+    container.textContent = "Could not load batches: " + error.message;
+  }
+}
+
+function showBatchDetails(id,batch){
+  const title = safeText(batch.title || "Batch Details");
+  const description = safeText(batch.description || "No description provided.");
+  const starts = formatDate(batch.startDate);
+  const ends = formatDate(batch.endDate);
+
+  const modal = document.createElement("div");
+  modal.className = "card";
+  modal.style.position = "fixed";
+  modal.style.inset = "10% 5% auto";
+  modal.style.zIndex = "20";
+  modal.style.maxHeight = "80vh";
+  modal.style.overflow = "auto";
+  modal.style.boxShadow = "0 10px 50px #000";
+
+  const heading = document.createElement("h2");
+  heading.textContent = title;
+
+  const desc = document.createElement("p");
+  desc.textContent = description;
+
+  const date = document.createElement("p");
+  date.textContent = "Start: " + starts + " | End: " + ends;
+
+  const enroll = document.createElement("button");
+  enroll.className = "btn green";
+  enroll.textContent = "Enroll Now";
+  enroll.onclick = ()=>enrollInBatch(id,batch);
+
+  const close = document.createElement("button");
+  close.className = "btn secondary";
+  close.textContent = "Close";
+  close.onclick = ()=>modal.remove();
+
+  modal.append(heading,desc,date,enroll,close);
+  document.body.appendChild(modal);
+}
+
+/* ==========================================
+   7. ENROLLMENT
+   Firestore collection: enrollments
+========================================== */
+
+async function enrollInBatch(batchId,batch){
+  if(!currentUser) return;
+
+  const certificationName = prompt(
+    "Enter the name you want printed on your certificate:"
+  );
+  if(!certificationName || !certificationName.trim()) return;
+
+  try{
+    const existing = await db.collection("enrollments")
+      .where("studentId","==",currentUser.uid)
+      .where("batchId","==",batchId).get();
+
+    if(!existing.empty){
+      showMessage("You are already enrolled in this batch.","success");
+      return;
+    }
+
+    await db.collection("enrollments").add({
+      studentId: currentUser.uid,
+      batchId: batchId,
+      batchTitle: safeText(batch.title),
+      certificationName: certificationName.trim(),
+      studentName: studentProfile.name,
+      studentEmail: currentUser.email || "",
+      status: "pending",
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    showMessage("Enrollment request submitted successfully.","success");
+    document.querySelectorAll(".card[style*='position: fixed']").forEach(x=>x.remove());
+    loadMyCourses();
+  }catch(error){
+    showMessage("Enrollment failed: " + error.message,"error");
+  }
+}
+
+/* ==========================================
+   8. MY COURSES + LECTURES
+========================================== */
+
+async function loadMyCourses(){
+  if(!currentUser) return;
+
+  const container = $("myCoursesList");
+  container.textContent = "Loading your courses...";
+
+  try{
+    const snap = await db.collection("enrollments")
+      .where("studentId","==",currentUser.uid).get();
+
+    enrolledCourses = [];
+    container.innerHTML = "";
+    $("questionCourse").innerHTML =
+      '<option value="">Select an enrolled course</option>';
+
+    if(snap.empty){
+      container.textContent = "You have not enrolled in any batch yet.";
+      return;
+    }
+
+    for(const doc of snap.docs){
+      const data = doc.data();
+      enrolledCourses.push({id:doc.id,...data});
+
+      const item = document.createElement("div");
+      item.className = "item";
+
+      const heading = document.createElement("h3");
+      heading.textContent = safeText(data.batchTitle || "Course");
+
+      const status = document.createElement("p");
+      status.textContent = "Enrollment status: " + safeText(data.status || "pending");
+
+      item.append(heading,status);
+
+      if(data.status === "approved" || data.status === "active"){
+        const button = document.createElement("button");
+        button.className = "btn";
+        button.textContent = "View Lectures";
+        button.onclick = ()=>loadLectures(data.batchId,data.batchTitle || "Course");
+        item.appendChild(button);
+      }else{
+        const note = document.createElement("p");
+        note.className = "small";
+        note.textContent = "Your enrollment is waiting for approval.";
+        item.appendChild(note);
+      }
+
+      container.appendChild(item);
+
+      const option = document.createElement("option");
+      option.value = data.batchId;
+      option.textContent = safeText(data.batchTitle || "Course");
+      $("questionCourse").appendChild(option);
+    }
+  }catch(error){
+    container.textContent = "Could not load courses: " + error.message;
+  }
+}
+
+async function loadLectures(batchId,title){
+  activeBatchId = batchId;
+  $("lecturePanel").classList.remove("hidden");
+  $("lectureBatchTitle").textContent = title;
+  $("lecturesList").textContent = "Loading lectures...";
+  $("lectureViewer").classList.add("hidden");
+
+  try{
+    const snap = await db.collection("lectures")
+      .where("batchId","==",batchId).get();
+
+    const container = $("lecturesList");
+    container.innerHTML = "";
+
+    if(snap.empty){
+      container.textContent = "No lectures have been published for this course yet.";
+      return;
+    }
+
+    snap.forEach(doc=>{
+      const lecture = doc.data();
+      const item = document.createElement("div");
+      item.className = "item";
+
+      const heading = document.createElement("h3");
+      heading.textContent = safeText(lecture.title || "Lecture");
+
+      const desc = document.createElement("p");
+      desc.textContent = safeText(lecture.description || "");
+
+      const button = document.createElement("button");
+      button.className = "btn";
+      button.textContent = "Open Lecture";
+      button.onclick = ()=>openLecture(lecture);
+
+      item.append(heading,desc,button);
+      container.appendChild(item);
+    });
+  }catch(error){
+    $("lecturesList").textContent = "Could not load lectures: " + error.message;
+  }
+}
+
+function openLecture(lecture){
+  const viewer = $("lectureViewer");
+  viewer.innerHTML = "";
+  viewer.classList.remove("hidden");
+
+  const url = safeUrl(lecture.videoUrl || lecture.fileUrl || lecture.url);
+
+  const heading = document.createElement("h3");
+  heading.textContent = safeText(lecture.title || "Lecture");
+  viewer.appendChild(heading);
+
+  if(!url){
+    viewer.append("No valid lecture link has been published.");
+    return;
+  }
+
+  if(lecture.videoUrl){
+    const video = document.createElement("video");
+    video.controls = true;
+    video.playsInline = true;
+    video.src = url;
+    viewer.appendChild(video);
+  }else{
+    const link = document.createElement("a");
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Open lecture resource";
+    viewer.appendChild(link);
+  }
+}
+
+function closeLectures(){
+  $("lecturePanel").classList.add("hidden");
+  $("lectureViewer").innerHTML = "";
+}
+
+/* ==========================================
+   9. ASK TEACHER
+   Firestore collection: questions
+========================================== */
+
+$("questionForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!currentUser) return;
+
+  const batchId = $("questionCourse").value;
+  const question = $("questionText").value.trim();
+
+  if(!batchId || !question){
+    return showMessage("Select a course and enter your question.","error");
+  }
+
+  try{
+    await db.collection("questions").add({
+      studentId: currentUser.uid,
+      studentName: studentProfile.name,
+      batchId: batchId,
+      question: question,
+      status: "open",
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    $("questionText").value = "";
+    showMessage("Your question has been submitted.","success");
+    loadQuestions();
+  }catch(error){
+    showMessage("Could not submit question: " + error.message,"error");
+  }
+});
+
+async function loadQuestions(){
+  if(!currentUser) return;
+
+  const container = $("myQuestions");
+  container.textContent = "Loading questions...";
+
+  try{
+    const snap = await db.collection("questions")
+      .where("studentId","==",currentUser.uid).get();
+
+    container.innerHTML = "";
+
+    if(snap.empty){
+      container.textContent = "You have not submitted any questions.";
+      return;
+    }
+
+    snap.forEach(doc=>{
+      const data = doc.data();
+      const item = document.createElement("div");
+      item.className = "item";
+
+      const question = document.createElement("p");
+      question.textContent = safeText(data.question);
+
+      const status = document.createElement("p");
+      status.className = "small";
+      status.textContent = "Status: " + safeText(data.status || "open");
+
+      item.append(question,status);
+
+      if(data.reply){
+        const reply = document.createElement("p");
+        reply.textContent = "Teacher reply: " + safeText(data.reply);
+        item.appendChild(reply);
+      }
+
+      container.appendChild(item);
+    });
+  }catch(error){
+    container.textContent = "Could not load questions: " + error.message;
+  }
+}
+
+/* ==========================================
+   10. TEAM MEMBERS
+   Firestore collection: team
+========================================== */
+
+async function loadTeams(){
+  const container = $("teamList");
+  container.textContent = "Loading team members...";
+
+  try{
+    const snap = await db.collection("team")
+      .where("published","==",true).get();
+
+    container.innerHTML = "";
+
+    if(snap.empty){
+      container.textContent = "No team members have been published yet.";
+      return;
+    }
+
+    snap.forEach(doc=>{
+      const data = doc.data();
+      const item = document.createElement("div");
+      item.className = "item";
+
+      const heading = document.createElement("h3");
+      heading.textContent = safeText(data.name || "ATF Team Member");
+
+      const role = document.createElement("p");
+      role.textContent = safeText(data.role || "");
+
+      item.append(heading,role);
+
+      const linkUrl = safeUrl(data.socialUrl);
+      if(linkUrl){
+        const link = document.createElement("a");
+        link.href = linkUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Open social profile";
+        item.appendChild(link);
+      }
+
+      container.appendChild(item);
+    });
+  }catch(error){
+    container.textContent = "Could not load team: " + error.message;
+  }
+}
+
+/* ==========================================
+   11. CERTIFICATE RESOURCES
+   Firestore collection: certificateResources
+========================================== */
+
+async function loadCertificates(){
+  const container = $("certificateList");
+  container.textContent = "Loading certificate resources...";
+
+  try{
+    const snap = await db.collection("certificateResources")
+      .where("published","==",true).get();
+
+    container.innerHTML = "";
+
+    if(snap.empty){
+      container.textContent = "No certificate resources have been published yet.";
+      return;
+    }
+
+    snap.forEach(doc=>{
+      const data = doc.data();
+      const item = document.createElement("div");
+      item.className = "item";
+
+      const heading = document.createElement("h3");
+      heading.textContent = safeText(data.title || "Certificate Resource");
+
+      const desc = document.createElement("p");
+      desc.textContent = safeText(data.description || "");
+
+      item.append(heading,desc);
+
+      const url = safeUrl(data.url);
+      if(url){
+        const link = document.createElement("a");
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Open Certificate Resource";
+        item.appendChild(link);
+      }else{
+        const note = document.createElement("p");
+        note.textContent = "Resource link is not available.";
+        item.appendChild(note);
+      }
+
+      container.appendChild(item);
+    });
+  }catch(error){
+    container.textContent = "Could not load resources: " + error.message;
+  }
+}
+
+/* ==========================================
+   12. PROFILE UPDATE
+========================================== */
+
+$("editProfileForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!currentUser) return;
+
+  const updates = {
+    name: $("editName").value.trim(),
+    phone: $("editPhone").value.trim(),
+    city: $("editCity").value.trim(),
+    country: $("editCountry").value.trim()
+  };
+
+  try{
+    await db.collection("users").doc(currentUser.uid).update(updates);
+    studentProfile = {...studentProfile,...updates};
+    $("welcomeName").textContent = "Welcome, " + updates.name;
+    showMessage("Profile updated successfully.","success");
+  }catch(error){
+    showMessage("Profile update failed: " + error.message,"error");
+  }
+});
+
+/* ==========================================
+   13. INITIAL STATE
+========================================== */
+
+showAuthMode("login");
+showSection("authSection");
+
+</script>
+</body>
+</html>
