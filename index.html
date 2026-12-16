@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101827">
+<link rel="manifest" href="./manifest.json">
 <title>Aleem Teach Academy | Student</title>
 
 <style>
@@ -18,7 +19,7 @@ body{
   margin:0;background:var(--bg);color:var(--text);
   font-family:Arial,sans-serif;min-height:100vh;
 }
-button,input,textarea{font:inherit}
+button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 header{
   position:sticky;top:0;z-index:5;background:#101a2a;
@@ -38,7 +39,7 @@ h2,h3{margin-top:0}
 h2{font-size:22px}
 h3{font-size:17px}
 p{color:var(--muted);line-height:1.5}
-input,textarea{
+input,textarea,select{
   width:100%;padding:13px;margin:7px 0 13px;
   border-radius:9px;border:1px solid var(--border);
   background:#0b1626;color:white;outline:none;
@@ -112,7 +113,6 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
 <main>
   <div id="message"></div>
 
-  <!-- AUTH -->
   <section id="authSection">
     <div class="card">
       <h2>Welcome to ATF Academy</h2>
@@ -149,7 +149,6 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
     </div>
   </section>
 
-  <!-- PROFILE SETUP -->
   <section id="profileSection" class="hidden">
     <div class="card">
       <h2>Complete your student profile</h2>
@@ -173,7 +172,6 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
     </div>
   </section>
 
-  <!-- APP -->
   <section id="appSection" class="hidden">
     <div class="card">
       <div class="row">
@@ -194,7 +192,6 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
       <button data-page="profile" onclick="openPage('profile',this)">Profile</button>
     </nav>
 
-    <!-- HOME -->
     <div id="page-home" class="page">
       <div class="card">
         <h2>Available Batches</h2>
@@ -205,7 +202,6 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
       </div>
     </div>
 
-    <!-- COURSES -->
     <div id="page-courses" class="page hidden">
       <div class="card">
         <h2>My Courses</h2>
@@ -222,7 +218,6 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
       </div>
     </div>
 
-    <!-- QUESTIONS -->
     <div id="page-questions" class="page hidden">
       <div class="card">
         <h2>Ask Your Teacher</h2>
@@ -244,7 +239,6 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
       </div>
     </div>
 
-    <!-- TEAMS -->
     <div id="page-teams" class="page hidden">
       <div class="card">
         <h2>My Teams</h2>
@@ -253,7 +247,6 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
       </div>
     </div>
 
-    <!-- CERTIFICATES -->
     <div id="page-certificates" class="page hidden">
       <div class="card">
         <h2>Find Your Certificate</h2>
@@ -262,7 +255,6 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
       </div>
     </div>
 
-    <!-- PROFILE -->
     <div id="page-profile" class="page hidden">
       <div class="card">
         <h2>My Profile</h2>
@@ -289,19 +281,14 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
   Powered by Aleem Teach Foundation (ATF)
 </footer>
 
-<!-- Firebase SDK -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 
 <script>
-/* ==========================================
-   1. FIREBASE CONFIGURATION
-   Replace these values with your Firebase
-   Web App configuration.
-========================================== */
+/* FIREBASE CONFIGURATION */
 
-const firebaseConfig ={
+const firebaseConfig = {
   apiKey: "AIzaSyCz7Z1D6D3HEtDL2af_02VDuFc8cIDv1TU",
   authDomain: "aleem-teach-academy.firebaseapp.com",
   projectId: "aleem-teach-academy",
@@ -321,13 +308,11 @@ let enrolledCourses = [];
 let authMode = "login";
 let activeBatchId = null;
 
-/* ==========================================
-   2. COMMON HELPERS
-========================================== */
+/* COMMON HELPERS */
 
 const $ = id => document.getElementById(id);
 
-function showMessage(message, type="info"){
+function showMessage(message,type="info"){
   const box = $("message");
   box.textContent = message;
   box.className = type === "error" ? "error" :
@@ -364,23 +349,23 @@ function formatDate(value){
   try{
     if(value.toDate) return value.toDate().toLocaleDateString();
     return new Date(value).toLocaleDateString();
-  }catch(e){ return "Not specified"; }
+  }catch(e){
+    return "Not specified";
+  }
 }
 
-/* ==========================================
-   3. AUTHENTICATION
-========================================== */
+/* AUTHENTICATION */
 
 function showAuthMode(mode){
   authMode = mode;
-  $("nameField").classList.toggle("hidden", mode !== "signup");
+  $("nameField").classList.toggle("hidden",mode !== "signup");
   $("authSubmit").textContent = mode === "signup" ? "Create Account" : "Login";
   $("password").autocomplete = mode === "signup" ? "new-password" : "current-password";
   $("loginModeBtn").className = mode === "login" ? "btn" : "btn secondary";
   $("signupModeBtn").className = mode === "signup" ? "btn" : "btn secondary";
 }
 
-$("authForm").addEventListener("submit", async e=>{
+$("authForm").addEventListener("submit",async e=>{
   e.preventDefault();
   clearMessage();
 
@@ -417,7 +402,6 @@ $("authForm").addEventListener("submit", async e=>{
 
 async function googleLogin(){
   clearMessage();
-
   try{
     const provider = new firebase.auth.GoogleAuthProvider();
     await auth.signInWithPopup(provider);
@@ -430,9 +414,7 @@ async function logout(){
   await auth.signOut();
 }
 
-/* ==========================================
-   4. AUTH STATE + PROFILE
-========================================== */
+/* AUTH STATE + PROFILE */
 
 auth.onAuthStateChanged(async user=>{
   currentUser = user;
@@ -524,9 +506,7 @@ function showStudentApp(){
   loadCertificates();
 }
 
-/* ==========================================
-   5. PAGE NAVIGATION
-========================================== */
+/* PAGE NAVIGATION */
 
 function openPage(page,button){
   document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
@@ -541,13 +521,7 @@ function openPage(page,button){
   if(page === "certificates") loadCertificates();
 }
 
-/* ==========================================
-   6. PUBLISHED BATCHES
-   Firestore collection: batches
-   Required fields:
-   title, description, coverUrl, published,
-   startDate, endDate
-========================================== */
+/* PUBLISHED BATCHES */
 
 async function loadBatches(){
   const container = $("batchesList");
@@ -603,11 +577,6 @@ async function loadBatches(){
 }
 
 function showBatchDetails(id,batch){
-  const title = safeText(batch.title || "Batch Details");
-  const description = safeText(batch.description || "No description provided.");
-  const starts = formatDate(batch.startDate);
-  const ends = formatDate(batch.endDate);
-
   const modal = document.createElement("div");
   modal.className = "card";
   modal.style.position = "fixed";
@@ -618,13 +587,14 @@ function showBatchDetails(id,batch){
   modal.style.boxShadow = "0 10px 50px #000";
 
   const heading = document.createElement("h2");
-  heading.textContent = title;
+  heading.textContent = safeText(batch.title || "Batch Details");
 
   const desc = document.createElement("p");
-  desc.textContent = description;
+  desc.textContent = safeText(batch.description || "No description provided.");
 
   const date = document.createElement("p");
-  date.textContent = "Start: " + starts + " | End: " + ends;
+  date.textContent = "Start: " + formatDate(batch.startDate) +
+    " | End: " + formatDate(batch.endDate);
 
   const enroll = document.createElement("button");
   enroll.className = "btn green";
@@ -640,10 +610,7 @@ function showBatchDetails(id,batch){
   document.body.appendChild(modal);
 }
 
-/* ==========================================
-   7. ENROLLMENT
-   Firestore collection: enrollments
-========================================== */
+/* ENROLLMENT */
 
 async function enrollInBatch(batchId,batch){
   if(!currentUser) return;
@@ -682,9 +649,7 @@ async function enrollInBatch(batchId,batch){
   }
 }
 
-/* ==========================================
-   8. MY COURSES + LECTURES
-========================================== */
+/* MY COURSES + LECTURES */
 
 async function loadMyCourses(){
   if(!currentUser) return;
@@ -826,10 +791,7 @@ function closeLectures(){
   $("lectureViewer").innerHTML = "";
 }
 
-/* ==========================================
-   9. ASK TEACHER
-   Firestore collection: questions
-========================================== */
+/* ASK TEACHER */
 
 $("questionForm").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -904,10 +866,7 @@ async function loadQuestions(){
   }
 }
 
-/* ==========================================
-   10. TEAM MEMBERS
-   Firestore collection: team
-========================================== */
+/* TEAM MEMBERS */
 
 async function loadTeams(){
   const container = $("teamList");
@@ -954,10 +913,7 @@ async function loadTeams(){
   }
 }
 
-/* ==========================================
-   11. CERTIFICATE RESOURCES
-   Firestore collection: certificateResources
-========================================== */
+/* CERTIFICATE RESOURCES */
 
 async function loadCertificates(){
   const container = $("certificateList");
@@ -1008,9 +964,7 @@ async function loadCertificates(){
   }
 }
 
-/* ==========================================
-   12. PROFILE UPDATE
-========================================== */
+/* PROFILE UPDATE */
 
 $("editProfileForm").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -1033,13 +987,25 @@ $("editProfileForm").addEventListener("submit",async e=>{
   }
 });
 
-/* ==========================================
-   13. INITIAL STATE
-========================================== */
+/* INITIAL STATE */
 
 showAuthMode("login");
 showSection("authSection");
 
+/* PWA SERVICE WORKER REGISTRATION */
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(()=>{
+        console.log("ATF Student PWA ready");
+      })
+      .catch(error=>{
+        console.error("PWA registration failed:",error);
+      });
+  });
+}
 </script>
+
 </body>
 </html>
