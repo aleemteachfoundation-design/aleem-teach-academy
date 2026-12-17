@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>ATF Academy | Teacher Panel</title>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<style>
+:root{--bg:#101827;--panel:#192438;--panel2:#202e45;--text:#f4f7fc;--muted:#a8b5c9;--blue:#3985ff;--green:#20c997;--red:#ff626d;--border:#34445d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input,textarea,select{font:inherit}button{border:0;border-radius:10px;padding:12px 16px;cursor:pointer;font-weight:600;min-height:44px}
+button:disabled{opacity:.55;cursor:not-allowed}.primary{background:var(--blue);color:#fff}.secondary{background:var(--panel2);color:#fff;border:1px solid var(--border)}
+input,textarea,select{width:100%;padding:13px;border-radius:9px;border:1px solid var(--border);background:#101a2a;color:#fff;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--blue)}textarea{min-height:90px;resize:vertical}
+label{display:block;margin:13px 0 7px;color:#dce6f5;font-size:14px}.hidden{display:none!important}
+.container{max-width:1100px;margin:auto;padding:18px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;background:var(--panel);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.brand{font-size:19px;font-weight:800}.brand span{color:#64a4ff}.card{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:18px;margin-bottom:16px}
+.auth-wrap{max-width:460px;margin:35px auto;padding:12px}h1,h2,h3{margin-top:0}h2{font-size:21px}.muted,small{color:var(--muted)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab{background:var(--panel2);color:#fff}.tab.active{background:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}.stat{font-size:28px;font-weight:800;margin-top:10px}
+.item{background:var(--panel2);padding:14px;border-radius:11px;margin:10px 0;border:1px solid var(--border);overflow-wrap:anywhere}.item h3{margin-bottom:8px}
+.status{display:inline-block;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:bold}.ok{background:#174d3e;color:#8df2c8}.wait{background:#57451e;color:#ffe19a}
+.notice{padding:12px;border-radius:10px;margin:12px 0;background:#1b3558;color:#cfe2ff;line-height:1.5;overflow-wrap:anywhere}.error{background:#552832;color:#ffd4d8}.success{background:#174637;color:#b4ffdf}
+.empty{padding:25px;text-align:center;color:var(--muted)}footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+@media(max-width:550px){.container{padding:12px}.topbar{padding:13px}.auth-wrap{margin:15px auto}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">🎓 ATF <span>Academy</span> Teacher</div>
+  <div id="headerUser" class="muted"></div>
+  <button id="logoutBtn" class="secondary hidden" type="button">Logout</button>
+</header>
+
+<main class="container">
+<section id="authScreen" class="auth-wrap">
+ <div class="card">
+  <h1>Teacher Panel</h1>
+  <p class="muted">Aleem Teach Foundation · Free Skills Education</p>
+  <div class="tabs">
+   <button class="tab active" id="loginTab" type="button">Login</button>
+   <button class="tab" id="signupTab" type="button">Teacher Registration</button>
+  </div>
+  <div id="loginForm">
+   <label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="username" placeholder="Enter your email">
+   <label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter password">
+   <button class="primary" id="emailLoginBtn" style="width:100%;margin-top:16px" type="button">Login</button>
+   <button class="secondary" id="googleLoginBtn" style="width:100%;margin-top:10px" type="button">Continue with Google</button>
+   <button class="secondary" id="forgotBtn" style="width:100%;margin-top:10px" type="button">Forgot Password?</button>
+  </div>
+  <div id="signupForm" class="hidden">
+   <label for="signupName">Full Name</label><input id="signupName" autocomplete="name" placeholder="Enter your full name">
+   <label for="signupEmail">Email</label><input id="signupEmail" type="email" autocomplete="email" placeholder="Enter your email">
+   <label for="signupPhone">Mobile Number</label><input id="signupPhone" type="tel" autocomplete="tel" placeholder="Enter mobile number">
+   <label for="signupPassword">Password</label><input id="signupPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters">
+   <button class="primary" id="signupBtn" style="width:100%;margin-top:16px" type="button">Create Teacher Account</button>
+  </div>
+  <div id="authMessage" class="notice hidden" role="status" aria-live="polite"></div>
+ </div>
+</section>
+
+<section id="pendingScreen" class="hidden">
+ <div class="card">
+  <h2 id="pendingTitle">Teacher Application</h2>
+  <div id="pendingMessage" class="notice" role="status"></div>
+  <p class="muted">Teacher dashboard access starts only after the ATF Academy Admin approves your account.</p>
+  <button class="secondary" id="pendingLogout" type="button">Logout</button>
+ </div>
+</section>
+
+<section id="dashboard" class="hidden">
+ <div class="card">
+  <h2>Welcome, <span id="teacherName">Teacher</span> 👋</h2>
+  <p class="muted">Manage assigned batches, lectures and student questions.</p>
+  <span class="status ok">Approved Teacher</span>
+ </div>
+ <div class="grid">
+  <div class="card"><div class="muted">Assigned Batches</div><div class="stat" id="batchCount">0</div></div>
+  <div class="card"><div class="muted">My Lectures</div><div class="stat" id="lectureCount">0</div></div>
+  <div class="card"><div class="muted">Student Questions</div><div class="stat" id="questionCount">0</div></div>
+ </div>
+ <div class="tabs" id="dashboardTabs">
+  <button class="tab active" data-page="batchesPage" type="button">My Batches</button>
+  <button class="tab" data-page="lecturesPage" type="button">My Lectures</button>
+  <button class="tab" data-page="uploadPage" type="button">Add Lecture</button>
+  <button class="tab" data-page="questionsPage" type="button">Student Questions</button>
+  <button class="tab" data-page="profilePage" type="button">My Profile</button>
+ </div>
+ <section id="batchesPage" class="page"><div class="card"><h2>My Assigned Batches</h2><div id="batchesList" class="empty">Loading batches...</div></div></section>
+ <section id="lecturesPage" class="page hidden"><div class="card"><h2>My Lectures</h2><div id="lecturesList" class="empty">Loading lectures...</div></div></section>
+ <section id="uploadPage" class="page hidden">
+  <div class="card">
+   <h2>Add New Lecture</h2>
+   <div class="notice">This version accepts existing video/PDF URLs. Secure direct ImageKit upload needs server-side upload signing; never put an ImageKit private key in this HTML file.</div>
+   <label for="lectureBatch">Assigned Batch</label><select id="lectureBatch"><option value="">Select a batch</option></select>
+   <label for="lectureTitle">Lecture Title</label><input id="lectureTitle" placeholder="Example: Introduction to HTML">
+   <label for="lectureDescription">Lecture Description</label><textarea id="lectureDescription" placeholder="What will students learn?"></textarea>
+   <label for="lectureVideo">Video URL</label><input id="lectureVideo" type="url" placeholder="https://...">
+   <label for="lecturePdf">PDF Notes URL (optional)</label><input id="lecturePdf" type="url" placeholder="https://...">
+   <button class="primary" id="saveLectureBtn" style="width:100%;margin-top:16px" type="button">Submit Lecture for Admin Publication</button>
+   <div id="lectureMessage" class="notice hidden" role="status" aria-live="polite"></div>
+  </div>
+ </section>
+ <section id="questionsPage" class="page hidden"><div class="card"><h2>Student Questions</h2><div id="questionsList" class="empty">Loading questions...</div></div></section>
+ <section id="profilePage" class="page hidden">
+  <div class="card"><h2>My Profile</h2>
+   <label for="profileName">Name</label><input id="profileName" disabled>
+   <label for="profileEmail">Email</label><input id="profileEmail" disabled>
+   <label for="profilePhone">Mobile</label><input id="profilePhone" disabled>
+   <p class="muted">For profile changes, contact the ATF Academy Admin.</p>
+  </div>
+ </section>
+</section>
+</main>
+<footer>Aleem Teach Foundation · ATF Academy · Free Skills Education</footer>
+
+<script>
+"use strict";
+
+// Firebase web configuration for the existing ATF Academy project.
+const firebaseConfig = {
+  apiKey: "AIzaSyCz7Z1D6D3HEtDL2af_02VDuFc8cIDv1TU",
+  authDomain: "aleem-teach-academy.firebaseapp.com",
+  projectId: "aleem-teach-academy",
+  storageBucket: "aleem-teach-academy.firebasestorage.app",
+  messagingSenderId: "830332643103",
+  appId: "1:830332643103:web:ba30bbbb0fe4f547b8322a"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const serverTimestamp = firebase.firestore.FieldValue.serverTimestamp;
+
+const $ = id => document.getElementById(id);
+let currentUser = null;
+let teacherData = null;
+let assignedBatches = [];
+let allLectures = [];
+let allQuestions = [];
+
+function show(id){$(id).classList.remove("hidden")}
+function hide(id){$(id).classList.add("hidden")}
+function setMessage(id,text,type=""){
+  const el=$(id); el.textContent=text; el.className="notice "+type; show(id);
+}
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+}
+function validHttpUrl(value){
+  try{const u=new URL(value);return u.protocol==="https:"||u.protocol==="http:"}catch{return false}
+}
+function busy(id,on,label){
+  const b=$(id);
+  if(on){b.dataset.original=b.textContent;b.disabled=true;b.textContent=label||"Please wait..."}
+  else{b.disabled=false;b.textContent=b.dataset.original||b.textContent}
+}
+function authError(error){
+  const known={
+    "auth/email-already-in-use":"This email is already registered.",
+    "auth/invalid-email":"Please enter a valid email address.",
+    "auth/weak-password":"Choose a stronger password (at least 6 characters).",
+    "auth/user-not-found":"No account found with this email.",
+    "auth/wrong-password":"Incorrect password.",
+    "auth/invalid-credential":"Email or password is incorrect.",
+    "auth/popup-blocked":"Google sign-in popup was blocked. Allow popups and try again.",
+    "auth/popup-closed-by-user":"Google sign-in was closed before completion.",
+    "auth/unauthorized-domain":"Add your GitHub Pages domain in Firebase Authentication → Settings → Authorized domains.",
+    "auth/operation-not-allowed":"Enable this sign-in method in Firebase Authentication."
+  };
+  return known[error.code] || error.message || "Something went wrong.";
+}
+
+// User profile creation intentionally uses a non-privileged student role.
+// Admin must explicitly approve and set role=teacher and active=true.
+async function createTeacherApplication(user,name,phone){
+  const ref=db.collection("users").doc(user.uid);
+  const snap=await ref.get();
+  if(snap.exists) return;
+  await ref.set({
+    uid:user.uid,
+    name:name || user.displayName || "Teacher Applicant",
+    email:user.email || "",
+    phone:phone || "",
+    accountType:"student",
+    role:"student",
+    requestedRole:"teacher",
+    active:false,
+    createdAt:serverTimestamp()
+  });
+}
+
+$("loginTab").onclick=()=>{
+  $("loginTab").classList.add("active");$("signupTab").classList.remove("active");
+  show("loginForm");hide("signupForm");hide("authMessage");
+};
+$("signupTab").onclick=()=>{
+  $("signupTab").classList.add("active");$("loginTab").classList.remove("active");
+  hide("loginForm");show("signupForm");hide("authMessage");
+};
+
+$("signupBtn").onclick=async()=>{
+  const name=$("signupName").value.trim(),email=$("signupEmail").value.trim();
+  const phone=$("signupPhone").value.trim(),password=$("signupPassword").value;
+  if(!name||!email||!phone||!password)return setMessage("authMessage","Please complete all registration fields.","error");
+  if(password.length<6)return setMessage("authMessage","Password must contain at least 6 characters.","error");
+  busy("signupBtn",true,"Creating account...");
+  try{
+    const result=await auth.createUserWithEmailAndPassword(email,password);
+    await result.user.updateProfile({displayName:name});
+    await createTeacherApplication(result.user,name,phone);
+    setMessage("authMessage","Account created. Your teacher application is waiting for Admin review.","success");
+  }catch(e){setMessage("authMessage",authError(e),"error")}
+  finally{busy("signupBtn",false)}
+};
+
+$("emailLoginBtn").onclick=async()=>{
+  const email=$("loginEmail").value.trim(),password=$("loginPassword").value;
+  if(!email||!password)return setMessage("authMessage","Enter your email and password.","error");
+  busy("emailLoginBtn",true,"Logging in...");
+  try{await auth.signInWithEmailAndPassword(email,password)}
+  catch(e){setMessage("authMessage",authError(e),"error")}
+  finally{busy("emailLoginBtn",false)}
+};
+
+$("googleLoginBtn").onclick=async()=>{
+  const provider=new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({prompt:"select_account"});
+  try{
+    const result=await auth.signInWithPopup(provider);
+    await createTeacherApplication(result.user,result.user.displayName||"", "");
+  }catch(e){setMessage("authMessage",authError(e),"error")}
+};
+
+$("forgotBtn").onclick=async()=>{
+  const email=$("loginEmail").value.trim();
+  if(!email)return setMessage("authMessage","Enter your email first.","error");
+  try{await auth.sendPasswordResetEmail(email);setMessage("authMessage","Password reset email sent.","success")}
+  catch(e){setMessage("authMessage",authError(e),"error")}
+};
+
+$("pendingLogout").onclick=()=>auth.signOut();
+$("logoutBtn").onclick=()=>auth.signOut();
+
+function showPending(text){
+  $("pendingMessage").textContent=text;
+  hide("authScreen");hide("dashboard");show("pendingScreen");hide("logoutBtn");
+}
+
+auth.onAuthStateChanged(async user=>{
+  currentUser=user;
+  hide("authScreen");hide("pendingScreen");hide("dashboard");hide("logoutBtn");
+  if(!user){$("headerUser").textContent="";show("authScreen");return}
+  $("headerUser").textContent=user.email||"";
+  try{
+    const snap=await db.collection("users").doc(user.uid).get();
+    if(!snap.exists){
+      await createTeacherApplication(user,user.displayName||"","");
+      showPending("Your teacher application has been created. Please wait for Admin review.");
+      return;
+    }
+    teacherData=snap.data();
+    if(teacherData.role!=="teacher"||teacherData.active!==true){
+      showPending(teacherData.requestedRole==="teacher"
+        ?"Your teacher application is pending Admin approval."
+        :"Teacher access is not enabled for this account. Contact ATF Academy Admin.");
+      return;
+    }
+    $("teacherName").textContent=teacherData.name||user.displayName||"Teacher";
+    $("profileName").value=teacherData.name||"";
+    $("profileEmail").value=user.email||"";
+    $("profilePhone").value=teacherData.phone||"";
+    show("dashboard");show("logoutBtn");
+    await loadTeacherData();
+  }catch(e){
+    show("authScreen");
+    setMessage("authMessage","Could not load your account: "+authError(e),"error");
+  }
+});
+
+document.querySelectorAll("[data-page]").forEach(button=>{
+  button.onclick=()=>{
+    document.querySelectorAll("[data-page]").forEach(b=>b.classList.remove("active"));
+    button.classList.add("active");
+    document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+    show(button.dataset.page);
+  };
+});
+
+async function loadTeacherData(){
+  await loadBatches();
+  await loadLectures();
+  await loadQuestions();
+}
+
+async function loadBatches(){
+  const list=$("batchesList");list.textContent="Loading batches...";
+  const snap=await db.collection("batches").where("teacherIds","array-contains",currentUser.uid).get();
+  assignedBatches=snap.docs.map(d=>({id:d.id,...d.data()}));
+  $("batchCount").textContent=assignedBatches.length;
+  const select=$("lectureBatch");select.innerHTML='<option value="">Select a batch</option>';
+  assignedBatches.forEach(b=>{
+    const o=document.createElement("option");o.value=b.id;o.textContent=b.title||b.name||b.id;select.appendChild(o);
+  });
+  if(!assignedBatches.length){list.className="empty";list.textContent="No batches assigned yet. Contact Admin.";return}
+  list.className="";
+  list.innerHTML=assignedBatches.map(b=>`<div class="item"><h3>${escapeHTML(b.title||b.name||"Untitled Batch")}</h3><p>${escapeHTML(b.description||"No description available.")}</p><small>Batch ID: ${escapeHTML(b.id)}</small></div>`).join("");
+}
+
+async function loadLectures(){
+  const list=$("lecturesList");list.textContent="Loading lectures...";allLectures=[];
+  for(const batch of assignedBatches){
+    const snap=await db.collection("lectures").where("batchId","==",batch.id).get();
+    snap.forEach(d=>allLectures.push({id:d.id,...d.data()}));
+  }
+  $("lectureCount").textContent=allLectures.length;
+  if(!allLectures.length){list.className="empty";list.textContent="No lectures added yet.";return}
+  list.className="";
+  list.innerHTML=allLectures.map(l=>{
+    const batch=assignedBatches.find(b=>b.id===l.batchId);
+    return `<div class="item"><h3>${escapeHTML(l.title||"Untitled Lecture")}</h3><p>${escapeHTML(l.description||"")}</p><small>Batch: ${escapeHTML(batch?.title||batch?.name||l.batchId)}</small><p><span class="status ${l.published===true?"ok":"wait"}">${l.published===true?"Published":"Waiting for Admin publication"}</span></p>${l.videoUrl?`<p><a href="${escapeHTML(l.videoUrl)}" target="_blank" rel="noopener noreferrer">Open Video</a></p>`:""}${l.fileUrl?`<p><a href="${escapeHTML(l.fileUrl)}" target="_blank" rel="noopener noreferrer">Open PDF Notes</a></p>`:""}</div>`;
+  }).join("");
+}
+
+$("saveLectureBtn").onclick=async()=>{
+  const batchId=$("lectureBatch").value,title=$("lectureTitle").value.trim();
+  const description=$("lectureDescription").value.trim(),videoUrl=$("lectureVideo").value.trim();
+  const fileUrl=$("lecturePdf").value.trim();
+  if(!batchId||!title||!description||!videoUrl)return setMessage("lectureMessage","Select a batch and enter title, description and video URL.","error");
+  if(!validHttpUrl(videoUrl)||(fileUrl&&!validHttpUrl(fileUrl)))return setMessage("lectureMessage","Enter valid HTTP or HTTPS URLs.","error");
+  if(!assignedBatches.some(b=>b.id===batchId))return setMessage("lectureMessage","You are not assigned to this batch.","error");
+  busy("saveLectureBtn",true,"Submitting...");
+  try{
+    await db.collection("lectures").add({batchId,title,description,videoUrl,fileUrl,createdBy:currentUser.uid,published:false,createdAt:serverTimestamp()});
+    setMessage("lectureMessage","Lecture submitted. Students can access it after Admin publication.","success");
+    $("lectureTitle").value="";$("lectureDescription").value="";$("lectureVideo").value="";$("lecturePdf").value="";
+    await loadLectures();
+  }catch(e){setMessage("lectureMessage","Lecture submission failed: "+authError(e),"error")}
+  finally{busy("saveLectureBtn",false)}
+};
+
+async function loadQuestions(){
+  const list=$("questionsList");list.textContent="Loading questions...";allQuestions=[];
+  for(const batch of assignedBatches){
+    const snap=await db.collection("questions").where("batchId","==",batch.id).get();
+    snap.forEach(d=>allQuestions.push({id:d.id,...d.data()}));
+  }
+  $("questionCount").textContent=allQuestions.length;
+  if(!allQuestions.length){list.className="empty";list.textContent="No student questions yet.";return}
+  list.className="";
+  list.innerHTML=allQuestions.map(q=>`<div class="item"><h3>${escapeHTML(q.studentName||"Student")}</h3><p>${escapeHTML(q.question||"")}</p><small>Batch: ${escapeHTML(q.batchId)}</small><p><span class="status ${q.status==="answered"?"ok":"wait"}">${escapeHTML(q.status||"open")}</span></p>${q.reply?`<div class="notice">Previous reply: ${escapeHTML(q.reply)}</div>`:""}<label for="reply-${escapeHTML(q.id)}">Your Reply</label><textarea id="reply-${escapeHTML(q.id)}" placeholder="Write your answer">${escapeHTML(q.reply||"")}</textarea><button class="primary" style="margin-top:10px" data-reply="${escapeHTML(q.id)}" type="button">Send Reply</button></div>`).join("");
+  list.querySelectorAll("[data-reply]").forEach(b=>b.onclick=()=>replyToQuestion(b.dataset.reply));
+}
+
+async function replyToQuestion(id){
+  const reply=$("reply-"+id).value.trim();
+  if(!reply)return alert("Please write a reply first.");
+  const q=allQuestions.find(x=>x.id===id);if(!q)return alert("Question not found.");
+  try{
+    await db.collection("questions").doc(id).update({reply,status:"answered",repliedAt:serverTimestamp(),repliedBy:currentUser.uid});
+    alert("Reply sent successfully.");await loadQuestions();
+  }catch(e){alert("Reply failed: "+authError(e))}
+}
+</script>
+</body>
+</html>
